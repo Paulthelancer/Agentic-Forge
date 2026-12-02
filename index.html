@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Forge — Curated GitHub Directory for AI Coding Harnesses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-hover: #161f30;
+      --border: #1f2937;
+      --border-hover: #374151;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --emerald: #34d399;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.14), transparent 45%),
+                  radial-gradient(circle at 82% 10%, rgba(34, 211, 238, 0.08), transparent 40%),
+                  var(--bg);
+      padding: 40px 0 28px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #0b0f17; flex-shrink: 0;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; }
+    .subtitle { color: var(--muted); max-width: 780px; font-size: 0.96rem; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .stat-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: var(--muted);
+    }
+    .stat-pill strong { color: var(--text); }
+    .controls-wrap {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 15, 23, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 16px 0;
+    }
+    .search-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .search-box { position: relative; flex: 1 1 300px; }
+    .search-box input {
+      width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 44px 10px 38px; border-radius: 10px; font-size: 0.92rem; outline: none; transition: border-color 0.15s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dim); pointer-events: none; }
+    .kbd-hint {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 0.72rem; color: var(--dim); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px;
+    }
+    .harness-filters, .sort-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    select {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
+    }
+    .cat-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .pill {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--border-hover); color: var(--text); }
+    .pill.active { background: var(--accent-soft); border-color: var(--accent); color: #c7d2fe; }
+    .h-pill.active { background: var(--cyan-soft); border-color: var(--cyan); color: #a5f3fc; }
+    main { padding: 28px 0 64px; }
+    .results-meta {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 18px; font-size: 0.85rem; color: var(--muted);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--border-hover); background: var(--surface-hover); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .repo-id { min-width: 0; }
+    .repo-owner { font-size: 0.76rem; color: var(--dim); display: block; }
+    .repo-name { font-size: 1.05rem; font-weight: 600; color: var(--text); word-break: break-word; }
+    .star-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 4px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; flex-shrink: 0;
+    }
+    .desc {
+      font-size: 0.88rem; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .use-case {
+      background: rgba(255, 255, 255, 0.025); border-left: 2px solid var(--accent);
+      padding: 8px 10px; border-radius: 0 8px 8px 0; font-size: 0.82rem; color: #d1d5db;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--muted);
+    }
+    .tag.cat-tag { color: #a5b4fc; border-color: rgba(99, 102, 241, 0.3); }
+    .tag.har-tag { color: #67e8f9; border-color: rgba(34, 211, 238, 0.25); }
+    .card-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 10px; border-top: 1px solid var(--border); gap: 10px;
+    }
+    .lang { font-size: 0.76rem; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; }
+    .btn-gh {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #ffffff;
+      text-decoration: none; font-size: 0.8rem; font-weight: 600; padding: 7px 13px; border-radius: 8px;
+      transition: opacity 0.15s;
+    }
+    .btn-gh:hover { opacity: 0.9; }
+    .empty {
+      text-align: center; padding: 64px 20px; color: var(--muted);
+      border: 1px dashed var(--border); border-radius: var(--radius);
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 24px 0 40px;
+      color: var(--dim); font-size: 0.82rem; text-align: center;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo mono">AF</div>
+          <div><h1>Agentic Forge</h1></div>
+        </div>
+        <div class="stats-bar">
+          <span class="stat-pill"><strong id="total-count">0</strong> Curated Repos</span>
+          <span class="stat-pill"><strong>10</strong> Specialized Categories</span>
+          <span class="stat-pill">Verified <strong>Dec 2026</strong></span>
+        </div>
+      </div>
+      <p class="subtitle">
+        Curated open-source GitHub repositories engineered for agentic coding harnesses (Antigravity, Claude Code, Codex, and MCP). Filtered for real execution utility across workflows, document pipelines, data science, engineering, and UI systems.
+      </p>
+    </div>
+  </header>
+
+  <div class="controls-wrap">
+    <div class="container">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" type="search" placeholder="Search repos, capabilities, languages, or harnesses..." aria-label="Search repositories" />
+          <span class="kbd-hint mono">/</span>
+        </div>
+        <div class="harness-filters" id="harness-filters">
+          <button class="pill h-pill active" data-harness="all">All Harnesses</button>
+          <button class="pill h-pill" data-harness="Antigravity">Antigravity</button>
+          <button class="pill h-pill" data-harness="Claude Code">Claude Code</button>
+          <button class="pill h-pill" data-harness="Codex">Codex</button>
+          <button class="pill h-pill" data-harness="MCP">MCP</button>
+        </div>
+        <div class="sort-wrap">
+          <select id="sort-select" aria-label="Sort repositories">
+            <option value="category">Sort: Category Order</option>
+            <option value="stars">Sort: Most Stars</option>
+          </select>
+        </div>
+      </div>
+      <div class="cat-pills" id="cat-pills"></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="results-meta">
+      <span id="showing-label">Showing all repositories</span>
+      <span id="cat-desc" class="mono" style="font-size: 0.78rem;"></span>
+    </div>
+    <div class="grid" id="repo-grid"></div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Agentic Forge &mdash; Public Open-Source Index for Agentic Coding Harnesses &amp; MCP Ecosystems
+    </div>
+  </footer>
+
+  <script>
+    const CATEGORIES = [{"id": "harnesses", "name": "Agent Harnesses & Skills", "desc": "Core skill packs, context engineering, and multi-agent harness frameworks."}, {"id": "mcp", "name": "MCP Servers & SDKs", "desc": "Model Context Protocol servers, inspectors, and official SDKs."}, {"id": "browser_qa", "name": "Browser Automation & QA", "desc": "Headless browser agents, Playwright MCPs, and E2E verification tools."}, {"id": "n8n_workflows", "name": "n8n & AI Orchestration", "desc": "Visual workflow automation, n8n MCP bridges, and code-first orchestrators."}, {"id": "pdf_ocr", "name": "PDF, OCR & Knowledge", "desc": "Layout-aware PDF-to-Markdown engines, OCR, and book-to-skill converters."}, {"id": "excel_data", "name": "Excel, Data & Charting", "desc": "Spreadsheet MCPs, reactive notebooks, fast DataFrames, and publication plots."}, {"id": "research", "name": "Research & Literature", "desc": "Deep research agents, citation-backed RAG, arXiv/Zotero MCPs, and NotebookLM."}, {"id": "energy_eng", "name": "Energy & Engineering", "desc": "Thermodynamics, fluid properties, power systems, and building energy modeling."}, {"id": "creative_video", "name": "Creative & Video AI", "desc": "Programmatic video, ComfyUI pipelines, and anti-slop writing craft skills."}, {"id": "ui_spa", "name": "UI Systems & SPA Builders", "desc": "Design system registries, Stitch/MagicUI MCPs, and single-file UI skills."}];
+    const REPOS = [{"cat": "harnesses", "full_name": "morluto/rea", "owner": "morluto", "name": "rea", "url": "https://github.com/morluto/rea", "stars": 486467, "stars_fmt": "486k", "desc": "Reverse engineer anything with agents, from app behavior down to native binaries.", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Reverse-engineering skill and agent pack to dissect repositories and binaries."}, {"cat": "harnesses", "full_name": "mattpocock/skills", "owner": "mattpocock", "name": "skills", "url": "https://github.com/mattpocock/skills", "stars": 337359, "stars_fmt": "337k", "desc": "Skills for Real Engineers. Straight from my .agents directory.", "lang": "Shell", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Drop-in .agents engineering skills for TDD, planning, and code quality."}, {"cat": "harnesses", "full_name": "obra/superpowers", "owner": "obra", "name": "superpowers", "url": "https://github.com/obra/superpowers", "stars": 330811, "stars_fmt": "331k", "desc": "An agentic skills framework & software development methodology that works.", "lang": "Shell", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Structured brainstorming, spec-driven planning, and subagent execution methodology."}, {"cat": "harnesses", "full_name": "affaan-m/ECC", "owner": "affaan-m", "name": "ECC", "url": "https://github.com/affaan-m/ECC", "stars": 314764, "stars_fmt": "315k", "desc": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.", "lang": "JavaScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Harness optimization system with instincts, strategic compaction, and verification gates."}, {"cat": "harnesses", "full_name": "NousResearch/hermes-agent", "owner": "NousResearch", "name": "hermes-agent", "url": "https://github.com/NousResearch/hermes-agent", "stars": 267607, "stars_fmt": "268k", "desc": "The agent that grows with you", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Self-improving agent architecture with persistent skill memory."}, {"cat": "harnesses", "full_name": "anomalyco/opencode", "owner": "anomalyco", "name": "opencode", "url": "https://github.com/anomalyco/opencode", "stars": 230540, "stars_fmt": "231k", "desc": "The open source coding agent.", "lang": "TypeScript", "harnesses": ["Codex", "Claude Code"], "use_case": "Open-source terminal coding agent harness for multi-provider model routing."}, {"cat": "harnesses", "full_name": "anthropics/skills", "owner": "anthropics", "name": "skills", "url": "https://github.com/anthropics/skills", "stars": 203380, "stars_fmt": "203k", "desc": "Public repository for Agent Skills", "lang": "Python", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Official reference skills (docx, pdf, frontend-design, skill-creator)."}, {"cat": "harnesses", "full_name": "JuliusBrussee/caveman", "owner": "JuliusBrussee", "name": "caveman", "url": "https://github.com/JuliusBrussee/caveman", "stars": 124292, "stars_fmt": "124k", "desc": "why use many token when few token do trick. Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable.", "lang": "Go", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Token-compression skill and proxy that cuts verbose agent output without losing precision."}, {"cat": "mcp", "full_name": "modelcontextprotocol/servers", "owner": "modelcontextprotocol", "name": "servers", "url": "https://github.com/modelcontextprotocol/servers", "stars": 92427, "stars_fmt": "92.4k", "desc": "Model Context Protocol Reference Servers", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code", "Codex"], "use_case": "Official reference MCP servers (Filesystem, Git, Fetch, Memory, Sequential Thinking)."}, {"cat": "mcp", "full_name": "modelcontextprotocol/python-sdk", "owner": "modelcontextprotocol", "name": "python-sdk", "url": "https://github.com/modelcontextprotocol/python-sdk", "stars": 25036, "stars_fmt": "25.0k", "desc": "The official Python SDK for Model Context Protocol servers and clients", "lang": "Python", "harnesses": ["MCP", "Antigravity"], "use_case": "Build custom Python MCP servers to expose local engineering scripts as agent tools."}, {"cat": "mcp", "full_name": "modelcontextprotocol/typescript-sdk", "owner": "modelcontextprotocol", "name": "typescript-sdk", "url": "https://github.com/modelcontextprotocol/typescript-sdk", "stars": 13856, "stars_fmt": "13.9k", "desc": "The official TypeScript SDK for Model Context Protocol servers and clients", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity"], "use_case": "Build TypeScript MCP servers and custom integrations for coding harnesses."}, {"cat": "mcp", "full_name": "mcp-use/mcp-use", "owner": "mcp-use", "name": "mcp-use", "url": "https://github.com/mcp-use/mcp-use", "stars": 11042, "stars_fmt": "11.0k", "desc": "The fullstack MCP framework to develop MCP Apps for ChatGPT / Claude & MCP Servers for AI Agents.", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Full-stack framework for building interactive MCP Apps and agent tool servers."}, {"cat": "mcp", "full_name": "awslabs/mcp", "owner": "awslabs", "name": "mcp", "url": "https://github.com/awslabs/mcp", "stars": 9979, "stars_fmt": "10.0k", "desc": "Open source MCP Servers for AWS", "lang": "Python", "harnesses": ["MCP", "Claude Code", "Codex"], "use_case": "Production-grade cloud infrastructure and documentation MCP servers."}, {"cat": "mcp", "full_name": "snyk/agent-scan", "owner": "snyk", "name": "agent-scan", "url": "https://github.com/snyk/agent-scan", "stars": 3302, "stars_fmt": "3.3k", "desc": "Security scanner for AI agents, MCP servers and agent skills.", "lang": "Python", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Audit installed MCP servers and skills for prompt-injection or security risks."}, {"cat": "mcp", "full_name": "modelcontextprotocol/ext-apps", "owner": "modelcontextprotocol", "name": "ext-apps", "url": "https://github.com/modelcontextprotocol/ext-apps", "stars": 3183, "stars_fmt": "3.2k", "desc": "Official repo for spec & SDK of MCP Apps protocol - standard for UIs embedded AI chatbots, served by MCP servers", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity"], "use_case": "Official SDK for rendering rich interactive UIs directly inside MCP-compatible chats."}, {"cat": "mcp", "full_name": "MCPJam/inspector", "owner": "MCPJam", "name": "inspector", "url": "https://github.com/MCPJam/inspector", "stars": 2360, "stars_fmt": "2.4k", "desc": "Testing and evaluation platform to chat, inspect, and debug MCP servers, MCP apps, and ChatGPT apps.", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity"], "use_case": "Interactive debugger and eval runner for testing custom MCP tools before deployment."}, {"cat": "browser_qa", "full_name": "browser-use/browser-use", "owner": "browser-use", "name": "browser-use", "url": "https://github.com/browser-use/browser-use", "stars": 122528, "stars_fmt": "123k", "desc": "Browser Use: open source browser agent infrastructure", "lang": "Python", "harnesses": ["Antigravity", "Claude Code", "MCP"], "use_case": "Autonomous browser agent infrastructure for multi-step web workflows and scraping."}, {"cat": "browser_qa", "full_name": "microsoft/playwright", "owner": "microsoft", "name": "playwright", "url": "https://github.com/microsoft/playwright", "stars": 101561, "stars_fmt": "102k", "desc": "Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. ", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Deterministic E2E testing framework agents use to verify SPAs and web apps."}, {"cat": "browser_qa", "full_name": "vercel-labs/agent-browser", "owner": "vercel-labs", "name": "agent-browser", "url": "https://github.com/vercel-labs/agent-browser", "stars": 55030, "stars_fmt": "55.0k", "desc": "Browser automation CLI for AI agents", "lang": "Rust", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Fast Rust-based browser automation CLI purpose-built for coding agents."}, {"cat": "browser_qa", "full_name": "microsoft/playwright-mcp", "owner": "microsoft", "name": "playwright-mcp", "url": "https://github.com/microsoft/playwright-mcp", "stars": 40406, "stars_fmt": "40.4k", "desc": "Playwright MCP server", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code", "Codex"], "use_case": "Official Playwright MCP server for accessibility-tree browsing and live UI QA."}, {"cat": "browser_qa", "full_name": "browserbase/stagehand", "owner": "browserbase", "name": "stagehand", "url": "https://github.com/browserbase/stagehand", "stars": 26224, "stars_fmt": "26.2k", "desc": "The SDK to extract data and interact with any site on the web. Get started with Claude Code, Codex, Eve, Mastra, and more.", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code"], "use_case": "AI-native browser SDK combining deterministic Playwright actions with natural language."}, {"cat": "browser_qa", "full_name": "citrolabs/ego-lite", "owner": "citrolabs", "name": "ego-lite", "url": "https://github.com/citrolabs/ego-lite", "stars": 25747, "stars_fmt": "25.7k", "desc": "The fastest browser for AI agents to run browser automation, built for sharing your logged-in browser state with your AI agents, like Codex or Claude Code, without disturbing you. Zero cost, zero config.", "lang": "JavaScript", "harnesses": ["Claude Code", "Codex"], "use_case": "Shares authenticated browser sessions cleanly with coding agents."}, {"cat": "browser_qa", "full_name": "Skyvern-AI/skyvern", "owner": "Skyvern-AI", "name": "skyvern", "url": "https://github.com/Skyvern-AI/skyvern", "stars": 23584, "stars_fmt": "23.6k", "desc": "Automate browser based workflows with AI", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Vision-driven browser workflow automation for complex portals and forms."}, {"cat": "browser_qa", "full_name": "executeautomation/mcp-playwright", "owner": "executeautomation", "name": "mcp-playwright", "url": "https://github.com/executeautomation/mcp-playwright", "stars": 5683, "stars_fmt": "5.7k", "desc": "Playwright Model Context Protocol Server - Tool to automate Browsers and APIs in Claude Desktop, Cline, Cursor IDE and More 🔌", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Playwright MCP server supporting both browser UI checks and REST API testing."}, {"cat": "n8n_workflows", "full_name": "n8n-io/n8n", "owner": "n8n-io", "name": "n8n", "url": "https://github.com/n8n-io/n8n", "stars": 212810, "stars_fmt": "213k", "desc": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity"], "use_case": "Self-hostable workflow engine with native AI nodes and 400+ integrations."}, {"cat": "n8n_workflows", "full_name": "enescingoz/awesome-n8n-templates", "owner": "enescingoz", "name": "awesome-n8n-templates", "url": "https://github.com/enescingoz/awesome-n8n-templates", "stars": 26665, "stars_fmt": "26.7k", "desc": "280+ free n8n automation templates — ready-to-use workflows for Gmail, Telegram, Slack, Discord, WhatsApp, Google Drive, Notion, OpenAI, and more. AI agents, RAG   chatbots, email automation, social media, DevOps, and document processing. The largest open-source n8n template collection.", "lang": "Docs/Config", "harnesses": ["Antigravity", "MCP"], "use_case": "280+ ready-to-import n8n JSON templates for Gmail, Drive, WhatsApp, and RAG."}, {"cat": "n8n_workflows", "full_name": "czlonkowski/n8n-mcp", "owner": "czlonkowski", "name": "n8n-mcp", "url": "https://github.com/czlonkowski/n8n-mcp", "stars": 23334, "stars_fmt": "23.3k", "desc": "MCP server that lets Claude, ChatGPT, Cursor and other AI assistants operate n8n: debug, edit, validate, test and build workflows on any n8n instance", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code", "Codex"], "use_case": "MCP server allowing agents to inspect, validate, edit, and publish n8n workflows."}, {"cat": "n8n_workflows", "full_name": "windmill-labs/windmill", "owner": "windmill-labs", "name": "windmill", "url": "https://github.com/windmill-labs/windmill", "stars": 18804, "stars_fmt": "18.8k", "desc": "Code-first platform for workflows, apps and AI agents, on the fastest self-hostable orchestrator (benchmarked against Airflow, Prefect and Temporal). Business teams build with AI, engineers control what ships. Open-source alternative to Lovable, Retool and n8n.", "lang": "Rust", "harnesses": ["Antigravity", "Codex"], "use_case": "Code-first TypeScript/Python workflow orchestrator and internal tool builder."}, {"cat": "n8n_workflows", "full_name": "n8n-io/self-hosted-ai-starter-kit", "owner": "n8n-io", "name": "self-hosted-ai-starter-kit", "url": "https://github.com/n8n-io/self-hosted-ai-starter-kit", "stars": 15416, "stars_fmt": "15.4k", "desc": "The Self-hosted AI Starter Kit is an open-source template that quickly sets up a local AI environment. Curated by n8n, it provides essential tools for creating secure, self-hosted AI workflows.", "lang": "Docs/Config", "harnesses": ["Antigravity", "MCP"], "use_case": "Docker Compose stack bundling n8n, Ollama, Qdrant, and Postgres for local AI."}, {"cat": "n8n_workflows", "full_name": "wassupjay/n8n-free-templates", "owner": "wassupjay", "name": "n8n-free-templates", "url": "https://github.com/wassupjay/n8n-free-templates", "stars": 6263, "stars_fmt": "6.3k", "desc": " A curated set of 200+ plug-and-play n8n workflows that fuse classic automation with today’s AI stack—vector DBs, embeddings, and LLMs. Import any JSON, add your creds, hit Activate, and you’re live. Built to demo, prototype, or drop straight into production.", "lang": "Docs/Config", "harnesses": ["Antigravity", "MCP"], "use_case": "200+ plug-and-play n8n AI and vector database workflow blueprints."}, {"cat": "n8n_workflows", "full_name": "EtienneLescot/n8n-as-code", "owner": "EtienneLescot", "name": "n8n-as-code", "url": "https://github.com/EtienneLescot/n8n-as-code", "stars": 1678, "stars_fmt": "1.7k", "desc": "Give your AI agent n8n superpowers. 537 nodes with full schemas, 7,700+ templates, Git-like sync, and TypeScript workflows.", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "GitOps sync and full node schemas so coding agents author n8n workflows cleanly."}, {"cat": "n8n_workflows", "full_name": "bytechefhq/bytechef", "owner": "bytechefhq", "name": "bytechef", "url": "https://github.com/bytechefhq/bytechef", "stars": 1065, "stars_fmt": "1.1k", "desc": "Open-source AI agents and workflow automation. Self-host or embed in your SaaS. Apache 2.0 alternative to n8n and Zapier.", "lang": "Java", "harnesses": ["Antigravity", "Codex"], "use_case": "Apache-2.0 embeddable workflow automation and AI agent platform."}, {"cat": "pdf_ocr", "full_name": "opendatalab/MinerU", "owner": "opendatalab", "name": "MinerU", "url": "https://github.com/opendatalab/MinerU", "stars": 84612, "stars_fmt": "84.6k", "desc": "Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "High-precision PDF/book parser preserving multi-column layouts, tables, and formulas."}, {"cat": "pdf_ocr", "full_name": "docling-project/docling", "owner": "docling-project", "name": "docling", "url": "https://github.com/docling-project/docling", "stars": 71307, "stars_fmt": "71.3k", "desc": "Get your documents ready for gen AI", "lang": "Python", "harnesses": ["Antigravity", "Claude Code", "MCP"], "use_case": "IBM Research document converter exporting structured JSON/Markdown for RAG and skills."}, {"cat": "pdf_ocr", "full_name": "datalab-to/marker", "owner": "datalab-to", "name": "marker", "url": "https://github.com/datalab-to/marker", "stars": 41153, "stars_fmt": "41.2k", "desc": "Convert PDF to markdown + JSON quickly with high accuracy", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Fast GPU/CPU PDF-to-Markdown converter ideal for technical manuals and textbooks."}, {"cat": "pdf_ocr", "full_name": "virgiliojr94/book-to-skill", "owner": "virgiliojr94", "name": "book-to-skill", "url": "https://github.com/virgiliojr94/book-to-skill", "stars": 39492, "stars_fmt": "39.5k", "desc": "Turn any technical book PDF into a Claude Code skill — ready to study, reference, and use while you work.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Converts technical PDFs into modular Agent Skills with reference chapters."}, {"cat": "pdf_ocr", "full_name": "google/langextract", "owner": "google", "name": "langextract", "url": "https://github.com/google/langextract", "stars": 39435, "stars_fmt": "39.4k", "desc": "A Python library for extracting structured information from unstructured text using LLMs with precise source grounding and interactive visualization.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Extracts schema-validated structured data from messy PDFs and reports via LLMs."}, {"cat": "pdf_ocr", "full_name": "datalab-to/surya", "owner": "datalab-to", "name": "surya", "url": "https://github.com/datalab-to/surya", "stars": 21635, "stars_fmt": "21.6k", "desc": "OCR, layout analysis, reading order, table recognition in 90+ languages", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Multilingual OCR (90+ languages), layout analysis, and table recognition."}, {"cat": "pdf_ocr", "full_name": "Unstructured-IO/unstructured", "owner": "Unstructured-IO", "name": "unstructured", "url": "https://github.com/Unstructured-IO/unstructured", "stars": 15811, "stars_fmt": "15.8k", "desc": "Convert documents to structured data effortlessly. Unstructured is open-source ETL solution for transforming complex documents into clean, structured formats for language models.  Visit our website to learn more about our enterprise grade Platform product for production grade workflows, partitioning, enrichments, chunking and embedding.", "lang": "HTML", "harnesses": ["Antigravity", "Claude Code"], "use_case": "ETL pipeline for chunking PDFs, DOCX, XLSX, and HTML into clean agent context."}, {"cat": "pdf_ocr", "full_name": "pymupdf/PyMuPDF", "owner": "pymupdf", "name": "PyMuPDF", "url": "https://github.com/pymupdf/PyMuPDF", "stars": 11233, "stars_fmt": "11.2k", "desc": "Layout-aware document engine for AI and a feature-rich Python toolkit for extracting, rendering and editing PDFs and other documents. Since version 2.0, its ML-based layout analysis turns PDFs and Office files into high-quality Markdown for RAG and agents, running fast on CPU and grounding every result to its source page.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Fast Python toolkit for programmatic PDF text, image, and bounding-box extraction."}, {"cat": "excel_data", "full_name": "duckdb/duckdb", "owner": "duckdb", "name": "duckdb", "url": "https://github.com/duckdb/duckdb", "stars": 43602, "stars_fmt": "43.6k", "desc": "DuckDB is a high-performance analytical database system", "lang": "C++", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "In-process analytical SQL engine for querying gigabytes of CSV/Parquet/Excel fast."}, {"cat": "excel_data", "full_name": "pola-rs/polars", "owner": "pola-rs", "name": "polars", "url": "https://github.com/pola-rs/polars", "stars": 40639, "stars_fmt": "40.6k", "desc": "Extremely fast Query Engine for DataFrames, written in Rust", "lang": "Rust", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Blazing-fast DataFrame engine for large operational and sensor log aggregations."}, {"cat": "excel_data", "full_name": "sinaptik-ai/pandas-ai", "owner": "sinaptik-ai", "name": "pandas-ai", "url": "https://github.com/sinaptik-ai/pandas-ai", "stars": 23974, "stars_fmt": "24.0k", "desc": "Chat with your database or your datalake (SQL, CSV, parquet). PandasAI makes data analysis conversational using LLMs and RAG.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Conversational data analysis layer over Pandas and SQL tables."}, {"cat": "excel_data", "full_name": "marimo-team/marimo", "owner": "marimo-team", "name": "marimo", "url": "https://github.com/marimo-team/marimo", "stars": 23842, "stars_fmt": "23.8k", "desc": "A reactive notebook for Python — run reproducible experiments, query with SQL, execute as a script, deploy as an app, and version with git. Stored as pure Python. All in a modern, AI-native editor.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Git-friendly reactive Python notebooks that double as interactive data apps."}, {"cat": "excel_data", "full_name": "plotly/plotly.py", "owner": "plotly", "name": "plotly.py", "url": "https://github.com/plotly/plotly.py", "stars": 18956, "stars_fmt": "19.0k", "desc": "The interactive graphing library for Python :sparkles:", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Interactive HTML charts and dashboards exported cleanly from Python."}, {"cat": "excel_data", "full_name": "garrettj403/SciencePlots", "owner": "garrettj403", "name": "SciencePlots", "url": "https://github.com/garrettj403/SciencePlots", "stars": 9451, "stars_fmt": "9.5k", "desc": "Matplotlib styles for scientific plotting", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Publication-grade Matplotlib stylesheets for theses and technical reports."}, {"cat": "excel_data", "full_name": "haris-musa/excel-mcp-server", "owner": "haris-musa", "name": "excel-mcp-server", "url": "https://github.com/haris-musa/excel-mcp-server", "stars": 4394, "stars_fmt": "4.4k", "desc": "Excel MCP server: let AI (Claude, Cursor, Codex) create and edit Excel files with charts, PivotTables, slicers and formulas. No Excel required.", "lang": "Python", "harnesses": ["MCP", "Antigravity", "Claude Code", "Codex"], "use_case": "Create, edit, and verify Excel workbooks and formulas via MCP without Excel open."}, {"cat": "excel_data", "full_name": "xlwings/xlwings", "owner": "xlwings", "name": "xlwings", "url": "https://github.com/xlwings/xlwings", "stars": 3435, "stars_fmt": "3.4k", "desc": "xlwings is a Python library that makes it easy to call Python from Excel and vice versa. It works with Excel on Windows, macOS, and Excel on the web. ", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Bridge Python analytics directly into .xlsm workbooks and VBA macros."}, {"cat": "research", "full_name": "firecrawl/firecrawl", "owner": "firecrawl", "name": "firecrawl", "url": "https://github.com/firecrawl/firecrawl", "stars": 214776, "stars_fmt": "215k", "desc": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.", "lang": "TypeScript", "harnesses": ["Antigravity", "MCP", "Claude Code"], "use_case": "Full web-crawling knowledge infrastructure for deep research pipelines."}, {"cat": "research", "full_name": "stanford-oval/storm", "owner": "stanford-oval", "name": "storm", "url": "https://github.com/stanford-oval/storm", "stars": 31997, "stars_fmt": "32.0k", "desc": "An LLM-powered knowledge curation system that researches a topic and generates a full-length report with citations.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Multi-perspective academic synthesis engine generating cited Wikipedia-style reports."}, {"cat": "research", "full_name": "assafelovic/gpt-researcher", "owner": "assafelovic", "name": "gpt-researcher", "url": "https://github.com/assafelovic/gpt-researcher", "stars": 31027, "stars_fmt": "31.0k", "desc": "An autonomous agent that conducts deep research on any data using any LLM providers", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Autonomous deep-research agent producing multi-source cited reports."}, {"cat": "research", "full_name": "teng-lin/notebooklm-py", "owner": "teng-lin", "name": "notebooklm-py", "url": "https://github.com/teng-lin/notebooklm-py", "stars": 20457, "stars_fmt": "20.5k", "desc": "Unofficial Python API and agentic skill for Google Gemini Notebook. Full programmatic access to Gemini Notebook's features—including capabilities the web UI doesn't expose—via Python, CLI, and AI agents like Claude Code, Codex, and OpenClaw.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code", "MCP"], "use_case": "Programmatic Python API and skill for querying Google NotebookLM notebooks."}, {"cat": "research", "full_name": "Future-House/paper-qa", "owner": "Future-House", "name": "paper-qa", "url": "https://github.com/Future-House/paper-qa", "stars": 9727, "stars_fmt": "9.7k", "desc": "High accuracy RAG for answering questions from scientific documents with citations", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "High-accuracy scientific RAG with strict page-level citation verification."}, {"cat": "research", "full_name": "firecrawl/firecrawl-mcp-server", "owner": "firecrawl", "name": "firecrawl-mcp-server", "url": "https://github.com/firecrawl/firecrawl-mcp-server", "stars": 7975, "stars_fmt": "8.0k", "desc": "Official Firecrawl MCP server, the context API for AI agents: search, scrape, and interact with the web, plus parse, crawl, map, Agent and Monitor, from any MCP client.", "lang": "JavaScript", "harnesses": ["MCP", "Antigravity", "Claude Code", "Codex"], "use_case": "Official MCP server turning live web pages into clean LLM-ready Markdown."}, {"cat": "research", "full_name": "54yyyu/zotero-mcp", "owner": "54yyyu", "name": "zotero-mcp", "url": "https://github.com/54yyyu/zotero-mcp", "stars": 6160, "stars_fmt": "6.2k", "desc": "Zotero MCP: Connects your Zotero research library with Claude and other AI assistants via the Model Context Protocol to discuss papers, get summaries, analyze citations, and more.", "lang": "Python", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Connects local Zotero reference libraries, PDFs, and annotations via MCP."}, {"cat": "research", "full_name": "blazickjp/arxiv-mcp-server", "owner": "blazickjp", "name": "arxiv-mcp-server", "url": "https://github.com/blazickjp/arxiv-mcp-server", "stars": 3317, "stars_fmt": "3.3k", "desc": "A local MCP server for agent literature work. Original-LaTeX section reads, BibTeX from arXiv metadata, and topic watches. Papers stay on disk. Search is optional.", "lang": "Python", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Search arXiv papers, read LaTeX source, and extract BibTeX directly via MCP."}, {"cat": "energy_eng", "full_name": "PyPSA/PyPSA", "owner": "PyPSA", "name": "PyPSA", "url": "https://github.com/PyPSA/PyPSA", "stars": 2270, "stars_fmt": "2.3k", "desc": "PyPSA: Python for Power System Analysis", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Python power-system and grid/renewable optimization modeling framework."}, {"cat": "energy_eng", "full_name": "CoolProp/CoolProp", "owner": "CoolProp", "name": "CoolProp", "url": "https://github.com/CoolProp/CoolProp", "stars": 1135, "stars_fmt": "1.1k", "desc": "Thermophysical properties for the masses", "lang": "C++", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Exact steam, refrigerant, and humid-air thermophysical property calculations."}, {"cat": "energy_eng", "full_name": "Cantera/cantera", "owner": "Cantera", "name": "cantera", "url": "https://github.com/Cantera/cantera", "stars": 894, "stars_fmt": "894", "desc": "Chemical kinetics, thermodynamics, and transport tool suite", "lang": "C++", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Combustion, chemical kinetics, and thermodynamic process modeling."}, {"cat": "energy_eng", "full_name": "NatLabRockies/OpenStudio", "owner": "NatLabRockies", "name": "OpenStudio", "url": "https://github.com/NatLabRockies/OpenStudio", "stars": 665, "stars_fmt": "665", "desc": "OpenStudio is a cross-platform collection of software tools to support whole building energy modeling using EnergyPlus and advanced daylight analysis using Radiance.", "lang": "C++", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Whole-building energy modeling SDK backed by NREL and EnergyPlus."}, {"cat": "energy_eng", "full_name": "oemof/tespy", "owner": "oemof", "name": "tespy", "url": "https://github.com/oemof/tespy", "stars": 441, "stars_fmt": "441", "desc": "Thermal Engineering Systems in Python (TESPy). This package provides a powerful simulation toolkit for thermodynamic modeling of thermal engineering plants such as power plants, heat pumps or refrigeration machines.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Steady-state thermal plant simulation (boilers, heat exchangers, chillers, pumps)."}, {"cat": "energy_eng", "full_name": "oemof/oemof-solph", "owner": "oemof", "name": "oemof-solph", "url": "https://github.com/oemof/oemof-solph", "stars": 435, "stars_fmt": "435", "desc": "A model generator for energy system modelling and optimisation (LP/MILP).", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "MILP energy system optimization for industrial microgrids and fuel dispatch."}, {"cat": "energy_eng", "full_name": "santoshphilip/eppy", "owner": "santoshphilip", "name": "eppy", "url": "https://github.com/santoshphilip/eppy", "stars": 202, "stars_fmt": "202", "desc": "scripting language for E+,  Energyplus", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Scriptable Python interface to inspect and modify EnergyPlus .idf models."}, {"cat": "energy_eng", "full_name": "BioSTEAMDevelopmentGroup/thermosteam", "owner": "BioSTEAMDevelopmentGroup", "name": "thermosteam", "url": "https://github.com/BioSTEAMDevelopmentGroup/thermosteam", "stars": 81, "stars_fmt": "81", "desc": "BioSTEAM's Premier Thermodynamic Engine", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Process-engineering thermodynamics and mass/energy balance engine."}, {"cat": "creative_video", "full_name": "Comfy-Org/ComfyUI", "owner": "Comfy-Org", "name": "ComfyUI", "url": "https://github.com/Comfy-Org/ComfyUI", "stars": 149571, "stars_fmt": "150k", "desc": "The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Node-based local diffusion and video generation backend controllable via API/MCP."}, {"cat": "creative_video", "full_name": "harry0703/MoneyPrinterTurbo", "owner": "harry0703", "name": "MoneyPrinterTurbo", "url": "https://github.com/harry0703/MoneyPrinterTurbo", "stars": 147179, "stars_fmt": "147k", "desc": "利用 AI 大模型和自动化工作流，根据主题或关键词一键生成高清短视频。Generate HD short videos from a topic or keyword with an automated AI workflow.", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Automated topic-to-HD-short-video pipeline with TTS, subtitles, and B-roll."}, {"cat": "creative_video", "full_name": "remotion-dev/remotion", "owner": "remotion-dev", "name": "remotion", "url": "https://github.com/remotion-dev/remotion", "stars": 77142, "stars_fmt": "77.1k", "desc": "🎥      Make videos programmatically with React", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Programmatic React video engine—agents write TSX scenes and render MP4s."}, {"cat": "creative_video", "full_name": "hardikpandya/stop-slop", "owner": "hardikpandya", "name": "stop-slop", "url": "https://github.com/hardikpandya/stop-slop", "stars": 19369, "stars_fmt": "19.4k", "desc": "A skill file for removing AI tells from prose", "lang": "Docs/Config", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Writing craft skill that strips predictable AI clichés from prose and reports."}, {"cat": "creative_video", "full_name": "remotion-dev/skills", "owner": "remotion-dev", "name": "skills", "url": "https://github.com/remotion-dev/skills", "stars": 8600, "stars_fmt": "8.6k", "desc": "Official Remotion Agent Skills teaching coding agents motion design and video composition.", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Installable skill pack for generating animated explainer videos in React."}, {"cat": "creative_video", "full_name": "vita-epfl/Stable-Video-Infinity", "owner": "vita-epfl", "name": "Stable-Video-Infinity", "url": "https://github.com/vita-epfl/Stable-Video-Infinity", "stars": 2635, "stars_fmt": "2.6k", "desc": "[ICLR 26 Oral] Stable Video Infinity: Infinite-Length Video Generation with Error Recycling", "lang": "Python", "harnesses": ["Antigravity", "Claude Code"], "use_case": "Long-form coherent video generation research for multi-minute storytelling."}, {"cat": "creative_video", "full_name": "artokun/comfyui-mcp", "owner": "artokun", "name": "comfyui-mcp", "url": "https://github.com/artokun/comfyui-mcp", "stars": 972, "stars_fmt": "972", "desc": "MCP server bridging AI agents directly to local ComfyUI image/video workflows.", "lang": "Python", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Trigger ComfyUI image/video generation pipelines directly from agent chat."}, {"cat": "ui_spa", "full_name": "nextlevelbuilder/ui-ux-pro-max-skill", "owner": "nextlevelbuilder", "name": "ui-ux-pro-max-skill", "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill", "stars": 133000, "stars_fmt": "133k", "desc": "Multi-platform UI/UX design intelligence skill with curated palettes, font pairings, and styles.", "lang": "Markdown", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Injects deterministic typography, color, and layout guardrails into SPA builds."}, {"cat": "ui_spa", "full_name": "shadcn-ui/ui", "owner": "shadcn-ui", "name": "ui", "url": "https://github.com/shadcn-ui/ui", "stars": 129720, "stars_fmt": "130k", "desc": "Composable, accessible components with thoughtful defaults. Build your own component library with code you can customize, extend, and make your own.", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Copy-paste accessible Radix + Tailwind component primitives agents compose cleanly."}, {"cat": "ui_spa", "full_name": "tailwindlabs/tailwindcss", "owner": "tailwindlabs", "name": "tailwindcss", "url": "https://github.com/tailwindlabs/tailwindcss", "stars": 99100, "stars_fmt": "99.1k", "desc": "Utility-first CSS framework—the standard styling layer for agent-generated SPAs.", "lang": "TypeScript", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Enables rapid, consistent responsive styling via CDN or build pipelines."}, {"cat": "ui_spa", "full_name": "magicuidesign/magicui", "owner": "magicuidesign", "name": "magicui", "url": "https://github.com/magicuidesign/magicui", "stars": 23799, "stars_fmt": "23.8k", "desc": "UI Library for Design Engineers. Animated components and effects you can copy and paste into your apps. Free. Open Source.", "lang": "MDX", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "150+ animated landing-page and dashboard components built for React + Tailwind."}, {"cat": "ui_spa", "full_name": "google-labs-code/stitch-skills", "owner": "google-labs-code", "name": "stitch-skills", "url": "https://github.com/google-labs-code/stitch-skills", "stars": 15000, "stars_fmt": "15.0k", "desc": "Official Google Stitch agent skills for prompt enhancement and design-system consistency.", "lang": "Markdown", "harnesses": ["Antigravity", "Claude Code", "Codex"], "use_case": "Pairs DESIGN.md specs and Stitch prompt engineering with agentic UI generation."}, {"cat": "ui_spa", "full_name": "Jpisnice/shadcn-ui-mcp-server", "owner": "Jpisnice", "name": "shadcn-ui-mcp-server", "url": "https://github.com/Jpisnice/shadcn-ui-mcp-server", "stars": 3114, "stars_fmt": "3.1k", "desc": "A mcp server to allow LLMS gain context about shadcn ui component structure,usage and installation,compaitable with react,svelte 5,vue & React Native", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Gives coding agents live shadcn/ui component schemas and installation commands."}, {"cat": "ui_spa", "full_name": "davideast/stitch-mcp", "owner": "davideast", "name": "stitch-mcp", "url": "https://github.com/davideast/stitch-mcp", "stars": 983, "stars_fmt": "983", "desc": "MCP server connecting AI coding harnesses directly to Google Stitch UI workflows.", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Generate and iterate Stitch UI screens straight from a coding agent."}, {"cat": "ui_spa", "full_name": "magicuidesign/mcp", "owner": "magicuidesign", "name": "mcp", "url": "https://github.com/magicuidesign/mcp", "stars": 232, "stars_fmt": "232", "desc": "Official Magic UI MCP server for searching and installing animated UI components.", "lang": "TypeScript", "harnesses": ["MCP", "Antigravity", "Claude Code"], "use_case": "Lets agents query and pull Magic UI motion components on demand."}];
+
+    const catMap = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+    let state = { cat: 'all', harness: 'all', q: '', sort: 'category' };
+
+    const grid = document.getElementById('repo-grid');
+    const catPills = document.getElementById('cat-pills');
+    const searchInput = document.getElementById('search');
+    const sortSelect = document.getElementById('sort-select');
+    const showingLabel = document.getElementById('showing-label');
+    const catDesc = document.getElementById('cat-desc');
+    document.getElementById('total-count').textContent = REPOS.length;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function renderCatPills() {
+      const allBtn = `<button class="pill ${state.cat === 'all' ? 'active' : ''}" data-cat="all">All (${REPOS.length})</button>`;
+      const btns = CATEGORIES.map(c => {
+        const count = REPOS.filter(r => r.cat === c.id).length;
+        return `<button class="pill ${state.cat === c.id ? 'active' : ''}" data-cat="${c.id}">${esc(c.name)} (${count})</button>`;
+      }).join('');
+      catPills.innerHTML = allBtn + btns;
+    }
+
+    function render() {
+      const q = state.q.trim().toLowerCase();
+      let list = REPOS.filter(r => {
+        if (state.cat !== 'all' && r.cat !== state.cat) return false;
+        if (state.harness !== 'all' && !r.harnesses.includes(state.harness)) return false;
+        if (q) {
+          const hay = (r.full_name + ' ' + r.desc + ' ' + r.use_case + ' ' + r.lang + ' ' + r.harnesses.join(' ') + ' ' + catMap[r.cat].name).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === 'stars') {
+        list = [...list].sort((a, b) => b.stars - a.stars);
+      }
+
+      showingLabel.textContent = `Showing ${list.length} of ${REPOS.length} repositories`;
+      catDesc.textContent = state.cat !== 'all' ? catMap[state.cat].desc : '';
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">No repositories match the current filters.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(r => `
+        <article class="card">
+          <div>
+            <div class="card-head">
+              <div class="repo-id">
+                <span class="repo-owner mono">${esc(r.owner)}/</span>
+                <div class="repo-name mono">${esc(r.name)}</div>
+              </div>
+              <span class="star-badge mono" title="${r.stars.toLocaleString()} stars">&#9733; ${esc(r.stars_fmt)}</span>
+            </div>
+            <p class="desc" style="margin-top:10px;">${esc(r.desc)}</p>
+            <div class="use-case" style="margin-top:10px;">${esc(r.use_case)}</div>
+            <div class="tags" style="margin-top:12px;">
+              <span class="tag cat-tag">${esc(catMap[r.cat].name)}</span>
+              ${r.harnesses.map(h => `<span class="tag har-tag">${esc(h)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="card-foot">
+            <span class="lang mono"><span class="dot"></span>${esc(r.lang)}</span>
+            <a class="btn-gh" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">
+              View on GitHub &#8599;
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    catPills.addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.cat = btn.dataset.cat;
+      renderCatPills();
+      render();
+    });
+
+    document.getElementById('harness-filters').addEventListener('click', e => {
+      const btn = e.target.closest('[data-harness]');
+      if (!btn) return;
+      state.harness = btn.dataset.harness;
+      document.querySelectorAll('.h-pill').forEach(p => p.classList.toggle('active', p.dataset.harness === state.harness));
+      render();
+    });
+
+    searchInput.addEventListener('input', e => {
+      state.q = e.target.value;
+      render();
+    });
+
+    sortSelect.addEventListener('change', e => {
+      state.sort = e.target.value;
+      render();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    renderCatPills();
+    render();
+  </script>
+</body>
+</html>
